@@ -20,7 +20,7 @@ target_link_libraries (
 )
 target_compile_definitions (
     jome-ctl PRIVATE
-    "-DJOME_VERSION=\"${PROJECT_VERSION}\""
+    "JOME_VERSION=\"${PROJECT_VERSION}\""
 )
 target_compile_options (
     jome-ctl PRIVATE

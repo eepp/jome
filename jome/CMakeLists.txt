@@ -48,13 +48,10 @@ target_link_libraries (
     nlohmann_json::nlohmann_json
     fmt::fmt
 )
-target_include_directories (
-    jome PRIVATE
-)
 target_compile_definitions (
     jome PRIVATE
-    "-DJOME_VERSION=\"${PROJECT_VERSION}\""
-    "-DJOME_DATA_DIR=\"${CMAKE_INSTALL_PREFIX}/share/jome/data\""
+    "JOME_VERSION=\"${PROJECT_VERSION}\""
+    "JOME_DATA_DIR=\"${CMAKE_INSTALL_PREFIX}/share/jome/data\""
 )
 target_compile_options (
     jome PRIVATE
