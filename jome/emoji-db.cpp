@@ -10,6 +10,7 @@
 #include <fstream>
 #include <cstdlib>
 #include <cassert>
+#include <string>
 #include <QString>
 #include <QRegularExpression>
 #include <QStandardPaths>
@@ -57,8 +58,9 @@ QString Emoji::str(const std::optional<SkinTone> skinTone,
                    const bool withVs16) const
 {
     const auto codepoints = this->codepoints(skinTone, withVs16);
+    const std::u32string u32Str(codepoints.begin(), codepoints.end());
 
-    return QString::fromUcs4(codepoints.data(), codepoints.size());
+    return QString::fromUcs4(u32Str.data(), u32Str.size());
 }
 
 Emoji::Codepoints Emoji::codepoints(const std::optional<SkinTone> skinTone,
