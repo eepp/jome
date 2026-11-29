@@ -11,7 +11,7 @@ find_package (Qt6 REQUIRED COMPONENTS Core Gui Widgets Network)
 include (FetchContent)
 FetchContent_Declare (
 	nlohmann_json
-	URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+	URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
 	FIND_PACKAGE_ARGS
 )
 FetchContent_MakeAvailable (nlohmann_json)
@@ -20,7 +20,7 @@ FetchContent_MakeAvailable (nlohmann_json)
 set (FMT_INSTALL OFF)
 FetchContent_Declare (
 	fmt URL
-	https://github.com/fmtlib/fmt/releases/download/11.1.4/fmt-11.1.4.zip
+	https://github.com/fmtlib/fmt/releases/download/12.2.1/fmt-12.2.1.zip
 	FIND_PACKAGE_ARGS
 )
 FetchContent_MakeAvailable (fmt)
