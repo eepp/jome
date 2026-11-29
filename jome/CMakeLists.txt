@@ -10,18 +10,20 @@ find_package (Qt6 REQUIRED COMPONENTS Core Gui Widgets Network)
 # JSON for Modern C++
 include (FetchContent)
 FetchContent_Declare (
-	nlohmann_json
-	URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
-	FIND_PACKAGE_ARGS
+    nlohmann_json
+    URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+    URL_HASH SHA256=42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa
+    FIND_PACKAGE_ARGS
 )
 FetchContent_MakeAvailable (nlohmann_json)
 
 # {fmt}
 set (FMT_INSTALL OFF)
 FetchContent_Declare (
-	fmt URL
-	https://github.com/fmtlib/fmt/releases/download/12.2.1/fmt-12.2.1.zip
-	FIND_PACKAGE_ARGS
+    fmt
+    URL https://github.com/fmtlib/fmt/releases/download/12.2.1/fmt-12.2.1.zip
+    URL_HASH SHA256=870a49acec5bcdab236aeea834ebd7f0b8548a7d8cea33c996b6873a37f2d50c
+    FIND_PACKAGE_ARGS
 )
 FetchContent_MakeAvailable (fmt)
 
