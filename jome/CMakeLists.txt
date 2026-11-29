@@ -4,12 +4,8 @@
 # of the MIT license. See the LICENSE file for details.
 
 # Qt 6
-set (CMAKE_INCLUDE_CURRENT_DIR ON)
 set (CMAKE_AUTOMOC ON)
-set (CMAKE_AUTOUIC ON)
-find_package (Qt6Widgets CONFIG REQUIRED)
-find_package (Qt6Gui CONFIG REQUIRED)
-find_package (Qt6Network CONFIG REQUIRED)
+find_package (Qt6 REQUIRED COMPONENTS Core Gui Widgets Network)
 
 # JSON for Modern C++
 include (FetchContent)
@@ -45,6 +41,7 @@ add_executable (
 )
 target_link_libraries (
     jome
+    Qt6::Core
     Qt6::Widgets
     Qt6::Gui
     Qt6::Network

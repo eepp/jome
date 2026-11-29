@@ -4,10 +4,8 @@
 # of the MIT license. See the LICENSE file for details.
 
 # Qt 6
-set (CMAKE_INCLUDE_CURRENT_DIR ON)
 set (CMAKE_AUTOMOC ON)
-set (CMAKE_AUTOUIC ON)
-find_package (Qt6Network CONFIG REQUIRED)
+find_package (Qt6 REQUIRED COMPONENTS Core Network)
 
 # jome-ctl program
 add_executable (
@@ -17,6 +15,7 @@ add_executable (
 )
 target_link_libraries (
     jome-ctl
+    Qt6::Core
     Qt6::Network
 )
 target_compile_definitions (
