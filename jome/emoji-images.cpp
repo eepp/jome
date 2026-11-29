@@ -18,14 +18,11 @@ void EmojiImages::_createPixmaps(const EmojiDb& db)
 {
     auto emojisPixmap = QPixmap::fromImage(QImage {db.emojisPngPath()});
 
-    for (auto& emojiPngLocation : db.emojiPngLocations()) {
-        auto& pngLoc = emojiPngLocation.second;
-        const auto emojiSize = db.emojiSizeInt();
+    const auto emojiSize = db.emojiSizeInt();
 
-        _emojiPixmaps[emojiPngLocation.first] = std::make_unique<QPixmap>(emojisPixmap.copy(pngLoc.x,
-                                                                                            pngLoc.y,
-                                                                                            emojiSize,
-                                                                                            emojiSize));
+    for (const auto& [emoji, pngLoc] : db.emojiPngLocations()) {
+        _emojiPixmaps[emoji] = std::make_unique<QPixmap>(emojisPixmap.copy(pngLoc.x, pngLoc.y,
+                                                                           emojiSize, emojiSize));
     }
 }
 
