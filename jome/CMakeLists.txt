@@ -23,7 +23,7 @@ FetchContent_Declare (
     fmt
     URL https://github.com/fmtlib/fmt/releases/download/12.2.1/fmt-12.2.1.zip
     URL_HASH SHA256=870a49acec5bcdab236aeea834ebd7f0b8548a7d8cea33c996b6873a37f2d50c
-    FIND_PACKAGE_ARGS
+    FIND_PACKAGE_ARGS 8
 )
 FetchContent_MakeAvailable (fmt)
 
