@@ -51,7 +51,7 @@ target_link_libraries (
 target_compile_definitions (
     jome PRIVATE
     "JOME_VERSION=\"${PROJECT_VERSION}\""
-    "JOME_DATA_DIR=\"${CMAKE_INSTALL_PREFIX}/share/jome/data\""
+    "JOME_DATA_DIR=\"${CMAKE_INSTALL_FULL_DATADIR}/jome/data\""
 )
 target_compile_options (
     jome PRIVATE
@@ -59,5 +59,5 @@ target_compile_options (
 )
 install (
     TARGETS jome
-    RUNTIME DESTINATION bin
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )

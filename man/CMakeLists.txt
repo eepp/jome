@@ -8,5 +8,5 @@ install (
         jome.1
         jome-ctl.1
     DESTINATION
-        share/man/man1
+        ${CMAKE_INSTALL_MANDIR}/man1
 )

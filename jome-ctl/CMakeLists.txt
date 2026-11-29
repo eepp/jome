@@ -28,5 +28,5 @@ target_compile_options (
 )
 install (
     TARGETS jome-ctl
-    RUNTIME DESTINATION bin
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )

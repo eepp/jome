@@ -8,6 +8,9 @@ cmake_minimum_required (VERSION 3.30.0 FATAL_ERROR)
 # project and version
 project (jome VERSION 1.5.0)
 
+# standard installation directories
+include (GNUInstallDirs)
+
 # configure compiler globally for C++17
 set (CMAKE_CXX_EXTENSIONS OFF)
 set (CMAKE_CXX_STANDARD 17)

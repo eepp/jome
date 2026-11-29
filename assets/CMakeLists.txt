@@ -29,5 +29,5 @@ install (
         sel-dark-40.png
         sel-dark-48.png
     DESTINATION
-        share/jome/data
+        ${CMAKE_INSTALL_DATADIR}/jome/data
 )
