@@ -25,7 +25,7 @@ target_compile_definitions (
 )
 target_compile_options (
     jome-ctl PRIVATE
-    -Wall -Wextra -Wno-deprecated-declarations
+    -Wall -Wextra
 )
 install (
     TARGETS jome-ctl
