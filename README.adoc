@@ -106,7 +106,7 @@ You need:
 
 .🏗 jome
 ----
-$ mkdir build && cd build && cmake -DCMAKE_BUILD_TYPE=release .. && make -j$(nproc)
+$ mkdir build && cd build && cmake .. && make -j$(nproc)
 ----
 
 [NOTE]

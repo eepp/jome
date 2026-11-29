@@ -8,6 +8,11 @@ cmake_minimum_required (VERSION 3.24.0...4.0 FATAL_ERROR)
 # project and version
 project (jome VERSION 1.5.0)
 
+# default build type
+if (NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set (CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif ()
+
 # standard installation directories
 include (GNUInstallDirs)
 
