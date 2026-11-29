@@ -96,7 +96,7 @@ Options: <<opt-d,`-d`>>, <<opt-C,`-C`>>, <<opt-L,`-L`>>,
 
 You need:
 
-* https://cmake.org/[CMake] ≥ 3.30.0
+* https://cmake.org/[CMake] ≥ 3.24.0
 * A {cpp}17 compiler
 * https://json.nlohmann.me/[JSON for Modern {cpp}] (only to 🏗;
   automatically 📥 by CMake if not found locally)
