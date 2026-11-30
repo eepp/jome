@@ -251,16 +251,12 @@ $ jome -s mein-server
 This creates a local server named **mein-server**. On Unix, it creates
 the socket file **/tmp/mein-server**.
 
-[IMPORTANT]
-====
-On Unix, the server mode won't work if the socket file
-already exists. Remove the file before you start jome in server mode:
+On Unix, if the socket file already exists because a previous jome
+server didn't exit cleanly (crash, **SIGKILL**, and the like), jome
+removes it first.
 
-----
-$ rm -f /tmp/mein-server
-$ jome -s mein-server
-----
-====
+If another jome server is already listening with this name, jome prints
+an error and exits with status{nbsp}1.
 
 When jome starts in server mode, it doesn't show its window. Instead,
 it waits for a command sent by the client, **jome-ctl**(1). To show the
@@ -292,7 +288,6 @@ output. You can use jome in server mode with the **-c**{nbsp}option to
 make jome execute a command itself. For example:
 
 ----
-$ rm -f /tmp/mein-server
 $ jome -s mein-server -c 'xdotool type'
 ----
 
@@ -494,8 +489,11 @@ You cannot specify the **-q** and **-s** options together.
 **-s** __NAME__::
     Start jome in server mode and set the server name to __NAME__.
 +
-On Unix, this creates the socket file **/tmp/**__NAME__ which must NOT
-exist before you start jome.
+On Unix, this creates the socket file **/tmp/**__NAME__, removing it
+first if a previous jome server didn't exit cleanly.
++
+If another jome server is already listening with the name __NAME__, jome
+prints an error and exits with status{nbsp}1.
 +
 You cannot specify the **-s** and **-q** options together.
 

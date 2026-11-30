@@ -15,7 +15,40 @@ QJomeServer::QJomeServer(QObject * const parent, const QString& name) :
     QObject {parent}
 {
     QObject::connect(&_server, &QLocalServer::newConnection, this, &QJomeServer::_newConnection);
+
+    if (_server.listen(name) || _server.serverError() != QAbstractSocket::AddressInUseError) {
+        return;
+    }
+
+    /*
+     * The socket file exists: either another jome server is listening
+     * with this name or a previous one exited without removing it
+     * (crash, `SIGKILL`, and the like).
+     *
+     * Only remove it in the latter case.
+     */
+    {
+        QLocalSocket socket;
+
+        socket.connectToServer(name);
+
+        if (socket.waitForConnected(500)) {
+            _errorMsg = "another jome server is already listening with this name";
+            return;
+        }
+    }
+
+    QLocalServer::removeServer(name);
     _server.listen(name);
+}
+
+QString QJomeServer::errorString() const
+{
+    if (!_errorMsg.isEmpty()) {
+        return _errorMsg;
+    }
+
+    return _server.errorString();
 }
 
 void QJomeServer::_newConnection()

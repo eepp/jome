@@ -39,8 +39,27 @@ public:
 public:
     /*
      * Builds a jome server using the socket named `name`.
+     *
+     * Removes a stale socket file named `name` (left by a jome server
+     * which didn't exit cleanly), if any.
+     *
+     * Check isListening() afterwards: on failure, errorString()
+     * explains why.
      */
     explicit QJomeServer(QObject *parent, const QString& name);
+
+    /*
+     * Whether or not this server is listening.
+     */
+    bool isListening() const
+    {
+        return _server.isListening();
+    }
+
+    /*
+     * Reason why this server isn't listening.
+     */
+    QString errorString() const;
 
     /*
      * Sends the message `str` (null-terminated UTF-8 data) to the
@@ -63,6 +82,7 @@ private:
     QLocalServer _server;
     QLocalSocket *_socket = nullptr;
     QString _tmpData;
+    QString _errorMsg;
 };
 
 } // namespace jome

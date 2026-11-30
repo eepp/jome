@@ -411,6 +411,13 @@ int main(int argc, char ** const argv)
         // create server
         server = std::make_unique<jome::QJomeServer>(nullptr, *params.serverName);
 
+        if (!server->isListening()) {
+            std::cerr << "Error: cannot start server `" <<
+                         params.serverName->toUtf8().constData() << "`: " <<
+                         server->errorString().toUtf8().constData() << ".\n";
+            return 1;
+        }
+
         // connect `QJomeServer::clientRequested` signal
         QObject::connect(server.get(), &jome::QJomeServer::clientRequested,
                          [&server, &win, &db](const jome::QJomeServer::Command cmd) {

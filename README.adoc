@@ -380,16 +380,12 @@ $ jome -s mein-server
 This creates a local server named `mein-server`. On Unix, it creates the
 socket 📄 `/tmp/mein-server`.
 
-[IMPORTANT]
---
-On Unix, the server mode won't work if the socket 📄
-already exists. Remove the 📄 before you start jome in server mode:
+On Unix, if the socket 📄 already exists because a previous jome server
+didn't 👋 cleanly (crash, `SIGKILL`, and the like), jome removes it
+first.
 
-----
-$ rm -f /tmp/mein-server
-$ jome -s mein-server
-----
---
+If another jome server is already listening with this name, jome 🖨️
+an error and 👋 with exit code 1️⃣.
 
 When jome starts in server mode, it doesn't 👁️ its 🪟. Instead,
 it ⌛ for a command sent by the client, `jome-ctl`. To 👁️ the
@@ -420,7 +416,6 @@ use jome in server mode with the <<opt-c,`-c`{nbsp}option>> to make jome
 execute a command itself. For example:
 
 ----
-$ rm -f /tmp/mein-server
 $ jome -s mein-server -c 'xdotool type'
 ----
 
@@ -538,8 +533,11 @@ same{nbsp}⌚.
 |[[opt-s]]Start jome in <<server-mode,server mode>> and set the server name
 to `_NAME_`.
 
-On Unix, this creates the socket 📄 `/tmp/_NAME_` which must _not exist_
-before you start jome.
+On Unix, this creates the socket 📄 `/tmp/_NAME_`, removing it first if
+a previous jome server didn't 👋 cleanly.
+
+If another jome server is already listening with the name `_NAME_`,
+jome 🖨️ an error and 👋 with exit code 1️⃣.
 
 You cannot specify the `-s` and <<opt-q,`-q`>>{nbsp}options at the
 same{nbsp}⌚.
