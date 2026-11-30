@@ -464,8 +464,8 @@ void EmojiDb::findEmojis(QString catName, const QString& needlesStr,
     // split `needlesStr` into individual needles
     const auto needles = needlesStr.toLower().split(QRegularExpression {" +"}, Qt::SkipEmptyParts);
 
-    // trim category
-    catName = catName.trimmed();
+    // trim category (case-insensitive like the needles)
+    catName = catName.trimmed().toLower();
 
     // clear temporary results
     _tmpFindResults.clear();
