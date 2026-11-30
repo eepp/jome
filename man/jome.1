@@ -340,6 +340,9 @@ values are objects. Each value may contain one of:
 .RS 4
 An array of keywords which replaces the built\-in keywords entirely
 for this emoji.
+.sp
+An empty array effectively removes all the built\-in keywords of this
+emoji.
 .RE
 .sp
 \fBextra\-keywords\fP
@@ -389,30 +392,13 @@ $ jome \-s mein\-server
 .sp
 This creates a local server named \fBmein\-server\fP. On Unix, it creates
 the socket file \fB/tmp/mein\-server\fP.
-.if n .sp
-.RS 4
-.it 1 an-trap
-.nr an-no-space-flag 1
-.nr an-break-flag 1
-.br
-.ps +1
-.B Important
-.ps -1
-.br
 .sp
-On Unix, the server mode won\(cqt work if the socket file
-already exists. Remove the file before you start jome in server mode:
+On Unix, if the socket file already exists because a previous jome
+server didn\(cqt exit cleanly (crash, \fBSIGKILL\fP, and the like), jome
+removes it first.
 .sp
-.if n .RS 4
-.nf
-.fam C
-$ rm \-f /tmp/mein\-server
-$ jome \-s mein\-server
-.fam
-.fi
-.if n .RE
-.sp .5v
-.RE
+If another jome server is already listening with this name, jome prints
+an error and exits with status\~1.
 .sp
 When jome starts in server mode, it doesn\(cqt show its window. Instead,
 it waits for a command sent by the client, \fBjome\-ctl\fP(1). To show the
@@ -435,6 +421,9 @@ If you cancel jome (press \fBEscape\fP or \fBCtrl\fP+\fBC\fP, or close the
 window), \fBjome\-ctl\fP(1) prints nothing and returns with exit
 code\~1.
 .sp
+If \fBjome\-ctl\fP(1) cannot connect to the jome server (not running, for
+example), it prints nothing and returns with exit code\~2.
+.sp
 In server mode, jome doesn\(cqt quit once you accept an emoji or cancel: it
 hides the window and keeps listening. To make it quits gracefully, which
 also removes the socket file:
@@ -454,7 +443,6 @@ make jome execute a command itself. For example:
 .if n .RS 4
 .nf
 .fam C
-$ rm \-f /tmp/mein\-server
 $ jome \-s mein\-server \-c \*(Aqxdotool type\*(Aq
 .fam
 .fi
@@ -534,18 +522,25 @@ With \fBxdotool key\fP
 #!/usr/bin/bash
 
 socket_name=jome.socket.$(id \-u)
+codepoints=$(jome\-ctl "$socket_name")
+status=$?
 
-if [[ ! \-e "/tmp/$socket_name" ]]; then
+if ((status == 2)); then
+    # no jome server: start one, then retry until it\*(Aqs listening
     jome \-s "$socket_name" \-n \-w48 \-f cp \-p U & disown
 
-    until [[ \-e "/tmp/$socket_name" ]]; do
+    for _ in {1..50}; do
         sleep .1
+        codepoints=$(jome\-ctl "$socket_name")
+        status=$?
+
+        if ((status != 2)); then
+            break
+        fi
     done
 fi
 
-codepoints=$(jome\-ctl "$socket_name")
-
-if (($? == 0)); then
+if ((status == 0)); then
     sleep .02
     xdotool key \-\-delay 20 "$codepoints"
 fi
@@ -564,18 +559,25 @@ With \fBxdotool type\fP
 #!/usr/bin/bash
 
 socket_name=jome.socket.$(id \-u)
+emoji=$(jome\-ctl "$socket_name")
+status=$?
 
-if [[ ! \-e "/tmp/$socket_name" ]]; then
+if ((status == 2)); then
+    # no jome server: start one, then retry until it\*(Aqs listening
     jome \-s "$socket_name" \-n \-w48 & disown
 
-    until [[ \-e "/tmp/$socket_name" ]]; do
+    for _ in {1..50}; do
         sleep .1
+        emoji=$(jome\-ctl "$socket_name")
+        status=$?
+
+        if ((status != 2)); then
+            break
+        fi
     done
 fi
 
-emoji=$(jome\-ctl "$socket_name")
-
-if (($? == 0)); then
+if ((status == 0)); then
     sleep .02
     xdotool type "$emoji"
 fi
@@ -701,7 +703,12 @@ $ jome \-f cp \-p U \-c \*(Aqxdotool key \-\-delay 20\*(Aq
 \fB\-b\fP
 .RS 4
 When you accept an emoji, copy the UTF\-8 emoji or the Unicode
-codepoints (depending on the \fB\-f\fP\~option) to the clipboard.
+codepoints (depending on the \fB\-f\fP\~option) to the clipboard
+with \fBwl\-copy\fP(1) (Wayland) or \fBxclip\fP(1) (X11).
+.sp
+jome uses \fBwl\-copy\fP(1) when the \f(CRWAYLAND_DISPLAY\fP environment
+variable is set, falling back to \fBxclip\fP(1) when \fBwl\-copy\fP(1)
+isn\(cqt available or fails.
 .if n .sp
 .RS 4
 .it 1 an-trap
@@ -709,12 +716,12 @@ codepoints (depending on the \fB\-f\fP\~option) to the clipboard.
 .nr an-break-flag 1
 .br
 .ps +1
-.B Warning
+.B Important
 .ps -1
 .br
 .sp
-This uses \fBQClipboard\fP and is known not to always work,
-depending on your window manager.
+This option requires \fBwl\-copy\fP(1) or \fBxclip\fP(1). Without
+either, this option has no effect.
 .sp .5v
 .RE
 .RE
@@ -795,8 +802,11 @@ You cannot specify the \fB\-q\fP and \fB\-s\fP options together.
 .RS 4
 Start jome in server mode and set the server name to \fINAME\fP.
 .sp
-On Unix, this creates the socket file \fB/tmp/\fP\fINAME\fP which must NOT
-exist before you start jome.
+On Unix, this creates the socket file \fB/tmp/\fP\fINAME\fP, removing it
+first if a previous jome server didn\(cqt exit cleanly.
+.sp
+If another jome server is already listening with the name \fINAME\fP, jome
+prints an error and exits with status\~1.
 .sp
 You cannot specify the \fB\-s\fP and \fB\-q\fP options together.
 .RE
@@ -869,7 +879,7 @@ See the \(lqUser\-defined emoji keywords\(rq section above.
 .SH "ABOUT"
 .sp
 \fBjome\fP was originally written by and is maintained by, as of jome
-1.5.0, Philippe Proulx (\fBeepp\fP).
+1.6.0, Philippe Proulx (\fBeepp\fP).
 .sp
 GitHub project: ⟨https://github.com/eepp/jome⟩.
 .SH "SEE ALSO"

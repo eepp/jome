@@ -65,13 +65,31 @@ status\~1.
 Terminate the jome server \fISERVER\-NAME\fP, also removing the
 associated socket file.
 .RE
+.sp
+If \fBjome\-ctl\fP cannot connect to the jome server \fISERVER\-NAME\fP (not
+running, for example), then it doesn\(cqt print anything and exits with
+status\~2, whatever the command.
 .SH "EXIT STATUS"
 .sp
-\fB0\fP when the jome server accepts an emoji or \fB1\fP otherwise.
+\fB0\fP
+.RS 4
+The jome server accepted an emoji (\fBpick\fP command) or is
+terminating (\fBquit\fP command).
+.RE
+.sp
+\fB1\fP
+.RS 4
+You cancelled (\fBpick\fP command) or another error occurred.
+.RE
+.sp
+\fB2\fP
+.RS 4
+\fBjome\-ctl\fP cannot connect to the jome server \fISERVER\-NAME\fP.
+.RE
 .SH "ABOUT"
 .sp
 \fBjome\fP was originally written by and is maintained by, as of jome
-1.5.0, Philippe Proulx (\fBeepp\fP).
+1.6.0, Philippe Proulx (\fBeepp\fP).
 .sp
 GitHub project: ⟨https://github.com/eepp/jome⟩.
 .SH "SEE ALSO"
