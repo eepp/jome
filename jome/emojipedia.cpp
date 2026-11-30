@@ -8,18 +8,25 @@
 #include <QDesktopServices>
 #include <QString>
 #include <QUrl>
+#include <QUrlQuery>
 
 #include "emojipedia.hpp"
 #include "emoji-db.hpp"
-#include "utils.hpp"
 
 namespace jome {
 
 void gotoEmojipediaPage(const Emoji& emoji)
 {
-    QDesktopServices::openUrl(QUrl {
-        qFmtFormat("https://emojipedia.org/search?q={}", emoji.str().toStdString())
-    });
+    QUrl url {"https://emojipedia.org/search"};
+
+    {
+        QUrlQuery query;
+
+        query.addQueryItem("q", emoji.str());
+        url.setQuery(query);
+    }
+
+    QDesktopServices::openUrl(url);
 }
 
 } // namespace jome
