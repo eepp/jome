@@ -98,7 +98,9 @@ public:
     /*
      * Returns the codepoints of this emoji with:
      *
-     * • If `skinTone` is set, the skin tone modifier for `*skinTone`.
+     * • If `skinTone` is set, the skin tone modifier for `*skinTone`
+     *   after each emoji modifier base, replacing the VS-16 codepoint
+     *   which follows it, if any.
      *
      *   If `skinTone` is set, then this emoji must have skin tone
      *   support (hasSkinToneSupport() returns true).

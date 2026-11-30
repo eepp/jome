@@ -102,15 +102,23 @@ Emoji::Codepoints Emoji::codepoints(const std::optional<SkinTone> skinTone,
      *
      * • Inserting a skin tone modifier after each emoji modifier base
      *   codepoint (identified by its index in the original sequence).
+     *
+     *   The skin tone modifier replaces the VS-16 codepoint which
+     *   follows an emoji modifier base, if any. For example, the
+     *   fully-qualified sequence of ☝️ (U+261D U+FE0F) with a light
+     *   skin tone is U+261D U+1F3FB, not U+261D U+1F3FB U+FE0F.
      */
     unsigned int origIdx = 0;
+    bool afterSkinToneCp = false;
 
     for (const auto qcp : _str.toUcs4()) {
-        if (!withVs16 && qcp == 0xfe0f) {
+        if (qcp == 0xfe0f && (!withVs16 || afterSkinToneCp)) {
+            afterSkinToneCp = false;
             ++origIdx;
             continue;
         }
 
+        afterSkinToneCp = false;
         codepoints.push_back(qcp);
 
         if (skinTone) {
@@ -118,6 +126,7 @@ Emoji::Codepoints Emoji::codepoints(const std::optional<SkinTone> skinTone,
 
             if (_modBaseIndexes.count(origIdx) > 0) {
                 codepoints.push_back(skinToneCp);
+                afterSkinToneCp = true;
             }
         }
 
