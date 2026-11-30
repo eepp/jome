@@ -574,8 +574,8 @@ void EmojiDb::findEmojis(QString catName, const QString& needlesStr,
         }
     }
 
-    for (auto it = _tmpFindResults.crbegin(); it != _tmpFindResults.crend(); ++it) {
-        results.push_back(it->emoji);
+    for (const auto& result : _tmpFindResults) {
+        results.push_back(result.emoji);
     }
 }
 

@@ -431,6 +431,10 @@ private:
         // found emoji
         const Emoji *emoji;
 
+        /*
+         * Whether or not this result comes before `other`: higher
+         * score first, then lower global position for the same score.
+         */
         bool operator<(const _FindResult& other) const noexcept
         {
             if (score == other.score) {
@@ -438,7 +442,7 @@ private:
                 return pos < other.pos;
             }
 
-            return score < other.score;
+            return score > other.score;
         }
     };
 
