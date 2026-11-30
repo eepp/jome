@@ -58,6 +58,7 @@
 🇨🇳 Flag: China
 🇨🇴 Flag: Colombia
 🇨🇵 Flag: Clipperton Island
+🇨🇶 Flag: Sark
 🇨🇷 Flag: Costa Rica
 🇨🇺 Flag: Cuba
 🇨🇻 Flag: Cape Verde
