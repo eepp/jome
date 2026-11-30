@@ -109,8 +109,8 @@ Emoji::Codepoints Emoji::codepoints(const std::optional<SkinTone> skinTone,
      *   fully-qualified sequence of ☝️ (U+261D U+FE0F) with a light
      *   skin tone is U+261D U+1F3FB, not U+261D U+1F3FB U+FE0F.
      */
-    unsigned int origIdx = 0;
-    bool afterSkinToneCp = false;
+    auto origIdx = 0U;
+    auto afterSkinToneCp = false;
 
     for (const auto qcp : _str.toUcs4()) {
         if (qcp == 0xfe0f && (!withVs16 || afterSkinToneCp)) {

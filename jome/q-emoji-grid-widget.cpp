@@ -136,7 +136,7 @@ void QEmojiGridWidget::rebuild()
     _allEmojisGraphicsScene.setSceneRect(0., 0., static_cast<qreal>(this->width()) - _gutter, 0.);
 
     const auto rowFirstEmojiX = this->_rowFirstEmojiX(_allEmojisGraphicsScene);
-    qreal y = _gutter;
+    auto y = _gutter;
 
     for (const auto& cat : _emojiDb->cats()) {
         _catVertPositions[cat.get()] = y;

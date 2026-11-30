@@ -84,7 +84,7 @@ void QJomeServer::_socketReadyRead()
 
     // receive one byte at a time until the null terminator
     while (_socket->bytesAvailable() > 0) {
-        char byte;
+        auto byte = '\0';
 
         {
             [[maybe_unused]] const auto count = _socket->read(&byte, 1);

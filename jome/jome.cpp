@@ -168,7 +168,7 @@ Params parseArgs(QApplication& app)
     }
 
     if (parser.isSet(selectedEmojiFlashPeriodOpt)) {
-        bool ok;
+        auto ok = false;
         const auto strVal = parser.value(selectedEmojiFlashPeriodOpt);
         const auto val = strVal.toUInt(&ok);
 
@@ -184,7 +184,7 @@ Params parseArgs(QApplication& app)
     params.maxRecentEmojis = 30;
 
     if (parser.isSet(maxRecentEmojisOpt)) {
-        bool ok;
+        auto ok = false;
         const auto strVal = parser.value(maxRecentEmojisOpt);
         const auto val = strVal.toUInt(&ok);
 

@@ -39,8 +39,8 @@ bool QFindBoxEventFilter::eventFilter(QObject * const obj, QEvent * const event)
     }
 
     const auto keyEvent = static_cast<const QKeyEvent *>(event);
-    const bool withCtrl = keyEvent->modifiers() & Qt::ControlModifier;
-    const bool withShift = keyEvent->modifiers() & Qt::ShiftModifier;
+    const auto withCtrl = keyEvent->modifiers().testFlag(Qt::ControlModifier);
+    const auto withShift = keyEvent->modifiers().testFlag(Qt::ShiftModifier);
 
     switch (keyEvent->key()) {
     case Qt::Key_Up:
@@ -138,7 +138,7 @@ QJomeWindow::QJomeWindow(const EmojiDb& emojiDb, const bool darkBg, const bool n
 
 void QJomeWindow::_setMainStyleSheet()
 {
-    static const char * const styleSheet =
+    static const auto styleSheet =
         "* {"
         "  font-family: 'Hack', 'DejaVu Sans Mono', monospace;"
         "  font-size: 12px;"

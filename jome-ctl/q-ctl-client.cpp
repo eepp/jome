@@ -57,7 +57,7 @@ void QCtlClient::_socketConnected()
 void QCtlClient::_socketReadyRead()
 {
     while (_socket.bytesAvailable() > 0) {
-        char byte;
+        auto byte = '\0';
 
         {
             [[maybe_unused]] const auto count = _socket.read(&byte, 1);
