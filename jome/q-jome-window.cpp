@@ -138,46 +138,47 @@ QJomeWindow::QJomeWindow(const EmojiDb& emojiDb, const bool darkBg, const bool n
 
 void QJomeWindow::_setMainStyleSheet()
 {
-    static const auto styleSheet =
-        "* {"
-        "  font-family: 'Hack', 'DejaVu Sans Mono', monospace;"
-        "  font-size: 12px;"
-        "  border: none;"
-        "}"
-        "QMainWindow {"
-        "  background-color: #333;"
-        "}"
-        "QLineEdit {"
-        "  background-color: rgba(0, 0, 0, 0.2);"
-        "  font-weight: bold;"
-        "  font-size: 14px;"
-        "  border-bottom: 2px solid #ff3366;"
-        "  padding: 4px;"
-        "}"
-        "QListWidget {"
-        "  background-color: transparent;"
-        "  color: #e0e0e0;"
-        "}"
-        "QListWidget::item:selected {"
-        "  background-color: #ff3366;"
-        "  color: #fff;"
-        "  font-weight: bold;"
-        "}"
-        "QScrollBar:vertical {"
-        "  border: none;"
-        "  background-color: #666;"
-        "  width: 8px;"
-        "  margin: 0;"
-        "}"
-        "QScrollBar::handle:vertical {"
-        "  border: none;"
-        "  background-color: #999;"
-        "  min-height: 16px;"
-        "}"
-        "QScrollBar::add-line:vertical,"
-        "QScrollBar::sub-line:vertical {"
-        "  height: 0;"
-        "}";
+    static const auto styleSheet = R"(
+        * {
+          font-family: 'Hack', 'DejaVu Sans Mono', monospace;
+          font-size: 12px;
+          border: none;
+        }
+        QMainWindow {
+          background-color: #333;
+        }
+        QLineEdit {
+          background-color: rgba(0, 0, 0, 0.2);
+          font-weight: bold;
+          font-size: 14px;
+          border-bottom: 2px solid #ff3366;
+          padding: 4px;
+        }
+        QListWidget {
+          background-color: transparent;
+          color: #e0e0e0;
+        }
+        QListWidget::item:selected {
+          background-color: #ff3366;
+          color: #fff;
+          font-weight: bold;
+        }
+        QScrollBar:vertical {
+          border: none;
+          background-color: #666;
+          width: 8px;
+          margin: 0;
+        }
+        QScrollBar::handle:vertical {
+          border: none;
+          background-color: #999;
+          min-height: 16px;
+        }
+        QScrollBar::add-line:vertical,
+        QScrollBar::sub-line:vertical {
+          height: 0;
+        }
+    )";
 
     this->setStyleSheet(styleSheet);
 }
