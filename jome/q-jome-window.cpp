@@ -762,7 +762,12 @@ void QJomeWindow::_updateKwLabel(const Emoji * const emoji)
 void QJomeWindow::emojiDbChanged()
 {
     _wEmojiGrid->rebuild();
-    _wEmojiGrid->showAllEmojis();
+
+    /*
+     * Show the find results again, if any, as they may have changed
+     * (with `-r`), or all the emojis if the find box is empty.
+     */
+    this->_searchTextChanged(_wFindBox->text());
 }
 
 } // namespace jome
