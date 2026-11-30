@@ -458,10 +458,15 @@ $ jome -f cp -p U -c 'xdotool key --delay 20'
 
 **-b**::
     When you accept an emoji, copy the UTF-8 emoji or the Unicode
-    codepoints (depending on the **-f**{nbsp}option) to the clipboard.
+    codepoints (depending on the **-f**{nbsp}option) to the clipboard
+    with **wl-copy**(1) (Wayland) or **xclip**(1) (X11).
 +
-WARNING: This uses **QClipboard** and is known not to always work,
-depending on your window manager.
+jome uses **wl-copy**(1) when the `WAYLAND_DISPLAY` environment
+variable is set, falling back to **xclip**(1) when **wl-copy**(1)
+isn't available or fails.
++
+IMPORTANT: This option requires **wl-copy**(1) or **xclip**(1). Without
+either, this option has no effect.
 
 **-q**::
     Do not quit when you accept an emoji.

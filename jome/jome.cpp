@@ -6,7 +6,6 @@
  */
 
 #include <QApplication>
-#include <QClipboard>
 #include <QCommandLineParser>
 #include <QString>
 #include <QProcess>
@@ -75,7 +74,7 @@ Params parseArgs(QApplication& app)
     const QCommandLineOption defSkinToneOpt {"t", "Set default skin tone to <TONE> (`L`, `ML`, `M`, `MD`, or `D`).", "TONE"};
     const QCommandLineOption incRecentInFindResultsOpt {"r", "Include recently accepted emojis in find results."};
     const QCommandLineOption cmdOpt {"c", "Execute external command <CMD> with accepted emoji.", "CMD"};
-    const QCommandLineOption copyToClipboardOpt {"b", "Copy the accepted emoji to the clipboard."};
+    const QCommandLineOption copyToClipboardOpt {"b", "Copy the accepted emoji to the clipboard (requires `wl-copy` or `xclip`)."};
     const QCommandLineOption noHideOpt {"q", "Do not quit when accepting."};
     const QCommandLineOption serverNameOpt {"s", "Set server name to <NAME>.", "NAME"};
     const QCommandLineOption darkBgOpt {"d", "Use dark emoji background."};
@@ -226,6 +225,68 @@ void execCommand(const QString& cmd, const QString& arg)
 }
 
 /*
+ * Tries to copy `data` to the clipboard by writing it to the standard
+ * input of the program `program` with the arguments `args`.
+ *
+ * Returns false if `program` isn't available or fails.
+ */
+bool copyToClipboardWith(const QString& program, const QStringList& args,
+                         const QByteArray& data)
+{
+    QProcess proc;
+
+    proc.setStandardOutputFile(QProcess::nullDevice());
+    proc.setStandardErrorFile(QProcess::nullDevice());
+    proc.start(program, args);
+
+    if (!proc.waitForStarted()) {
+        // not available
+        return false;
+    }
+
+    proc.write(data);
+    proc.closeWriteChannel();
+
+    // the original process exits once it has read everything
+    if (!proc.waitForFinished(3000)) {
+        // still running... assume it's serving the clipboard content
+        return true;
+    }
+
+    return proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0;
+}
+
+/*
+ * Copies `str` to the clipboard with:
+ *
+ * If the `WAYLAND_DISPLAY` environment variable is set:
+ *     wl-copy(1).
+ *
+ * Otherwise, or if wl-copy(1) isn't available or fails:
+ *     xclip(1).
+ *
+ * Does nothing if neither is available.
+ *
+ * Checking `WAYLAND_DISPLAY` instead of the Qt platform to use the
+ * Wayland clipboard even when it runs through XWayland.
+ *
+ * On X11 and Wayland, the clipboard content disappears when the process
+ * which set it exits, therefore `QClipboard` doesn't work as jome
+ * typically quits right after accepting an emoji.
+ */
+void copyToClipboard(const QString& str)
+{
+    const auto data = str.toUtf8();
+
+    if (qEnvironmentVariableIsSet("WAYLAND_DISPLAY") &&
+            copyToClipboardWith("wl-copy", {}, data)) {
+        return;
+    }
+
+    static_cast<void>(copyToClipboardWith("xclip", {"-selection", "clipboard"}, data));
+}
+
+/*
  * Formats the emoji `emoji` with the format `fmt` and returns
  * the string.
  *
@@ -360,7 +421,7 @@ int main(int argc, char ** const argv)
         std::cout.flush();
 
         if (params.copyToClipboard) {
-            QGuiApplication::clipboard()->setText(emojiStr);
+            copyToClipboard(emojiStr);
         }
 
         if (params.cmd) {
