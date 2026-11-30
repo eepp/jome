@@ -210,6 +210,9 @@ values are objects. Each value may contain one of:
 **keywords**::
     An array of keywords which replaces the built-in keywords entirely
     for this emoji.
++
+An empty array effectively removes all the built-in keywords of this
+emoji.
 
 **extra-keywords**::
     An array of keywords which augments either the built-in keywords or

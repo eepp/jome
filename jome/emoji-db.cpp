@@ -310,7 +310,9 @@ std::unordered_set<QString> effectiveEmojiKeywords(const QString& emojiStr,
                                                    const nlohmann::json& jsonKeywords,
                                                    const nlohmann::json& jsonUserEmojis)
 {
-    auto jsonUserKeywords = nlohmann::json::array();
+    // set if the user replaces the built-in keywords, even with none
+    std::optional<nlohmann::json> jsonUserKeywords;
+
     auto jsonUserExtraKeywords = nlohmann::json::array();
 
     if (const auto it = jsonUserEmojis.find(emojiStr.toStdString()); it != jsonUserEmojis.end()) {
@@ -325,12 +327,12 @@ std::unordered_set<QString> effectiveEmojiKeywords(const QString& emojiStr,
 
     std::unordered_set<QString> keywords;
 
-    if (jsonUserKeywords.empty()) {
+    if (jsonUserKeywords) {
+        // start with user keywords
+        keywords = keywordSetFromJsonStrArray(*jsonUserKeywords);
+    } else {
         // start with default keywords
         keywords = keywordSetFromJsonStrArray(jsonKeywords);
-    } else {
-        // start with user keywords
-        keywords = keywordSetFromJsonStrArray(jsonUserKeywords);
     }
 
     {
