@@ -49,10 +49,15 @@ Second line:::
 Third line:::
     The `|`-separated keywords of the emoji (lowercase).
 
-`with-skin-tone-support.txt`::
-    Emojis with skin tone modifier support.
+`emoji-modifier-bases.txt`::
+    Emoji modifier bases, that is, single codepoints which a skin tone
+    modifier may follow.
 +
 Same format as a category text file.
++
+`create.py` finds the emoji modifier bases within each emoji sequence
+to know where to insert a skin tone modifier. It ignores family emojis,
+which don't support skin tone modifiers.
 
 `twemoji-svg`::
     The SVG files of the
@@ -73,7 +78,7 @@ From the category files in `cats`:
 
 * It knows the supported emojis. It
   combines this with the data from the `pass:[emojis-*.txt]` and
-  `with-skin-tone-support.txt` files to create `emojis.json`. This is a
+  `emoji-modifier-bases.txt` files to create `emojis.json`. This is a
   map (emoji to info) for each supported emoji.
 
 * It also creates `cats.json` which has the same content as `cats.yml`,
