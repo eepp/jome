@@ -348,7 +348,8 @@ QString formatEmoji(const jome::Emoji& emoji,
 }
 
 /*
- * Shows the jome window working with the database `db`.
+ * Shows, raises, and activates the jome window working with the
+ * database `db`.
  *
  * Also updates the "Recent" category, if any, from the settings.
  */
@@ -357,6 +358,8 @@ void showWindow(jome::QJomeWindow& win, jome::EmojiDb& db)
     jome::updateRecentEmojisFromSettings(db);
     QTimer::singleShot(0, &win, &jome::QJomeWindow::emojiDbChanged);
     win.show();
+    win.raise();
+    win.activateWindow();
 }
 
 } // namespace
