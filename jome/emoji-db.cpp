@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cassert>
 #include <string>
+#include <stdexcept>
 #include <QString>
 #include <QRegularExpression>
 #include <QStandardPaths>
@@ -341,6 +342,26 @@ std::unordered_set<QString> effectiveEmojiKeywords(const QString& emojiStr,
     return keywords;
 }
 
+/*
+ * Returns the emoji having the string `str` within `emojis`.
+ *
+ * Throws `std::runtime_error` if there's no such emoji: `fileName` is
+ * the name of the JSON file which refers to `str`.
+ */
+const Emoji& emojiForJsonStr(const std::unordered_map<QString, std::unique_ptr<const Emoji>>& emojis,
+                             const std::string& str, const std::string& fileName)
+{
+    const auto it = emojis.find(QString::fromStdString(str));
+
+    if (it == emojis.end()) {
+        throw std::runtime_error {
+            fmt::format("`{}`: unknown emoji `{}` (not found in `emojis.json`)", fileName, str)
+        };
+    }
+
+    return *it->second;
+}
+
 } // namespace
 
 void EmojiDb::_createEmojis(const QString& dir)
@@ -437,7 +458,9 @@ void EmojiDb::_createCats(const QString& dir, const bool noRecentCat)
                                                   std::vector<const Emoji *> emojis;
 
                                                   for (auto& jsonEmoji : jsonCat.at("emojis")) {
-                                                      emojis.push_back(_emojis[QString::fromStdString(jsonEmoji)].get());
+                                                      emojis.push_back(&emojiForJsonStr(_emojis,
+                                                                                        jsonEmoji.get<std::string>(),
+                                                                                        "cats.json"));
                                                   }
 
                                                   return emojis;
@@ -449,12 +472,12 @@ void EmojiDb::_createCats(const QString& dir, const bool noRecentCat)
 void EmojiDb::_createEmojiPngLocations(const QString& dir)
 {
     // load jome's PNG locations
-    const auto pngLocationsJson = loadJson(dir,
-                                           qFmtFormat("emojis-png-locations-{}.json", this->emojiSizeInt()));
+    const auto fileName = fmt::format("emojis-png-locations-{}.json", this->emojiSizeInt());
+    const auto pngLocationsJson = loadJson(dir, QString::fromStdString(fileName));
 
     // assign each emoji to its PNG location
     for (auto& [key, jsonLoc] : pngLocationsJson.items()) {
-        _emojiPngLocations[_emojis[QString::fromStdString(key)].get()] = {
+        _emojiPngLocations[&emojiForJsonStr(_emojis, key, fileName)] = {
             static_cast<unsigned int>(jsonLoc.at(0)),
             static_cast<unsigned int>(jsonLoc.at(1))
         };

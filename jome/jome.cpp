@@ -14,6 +14,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <optional>
+#include <memory>
+#include <exception>
 #include <functional>
 #include <fmt/format.h>
 
@@ -362,6 +364,22 @@ void showWindow(jome::QJomeWindow& win, jome::EmojiDb& db)
     win.activateWindow();
 }
 
+/*
+ * Creates the emoji database from `params`, printing an error and
+ * exiting on failure.
+ */
+std::unique_ptr<jome::EmojiDb> createEmojiDb(const Params& params)
+{
+    try {
+        return std::make_unique<jome::EmojiDb>(JOME_DATA_DIR, params.emojiSize,
+                                               params.maxRecentEmojis, params.noRecentCat,
+                                               params.incRecentInFindResults);
+    } catch (const std::exception& exc) {
+        std::cerr << "Error: cannot load the emoji database: " << exc.what() << ".\n";
+        std::exit(1);
+    }
+}
+
 } // namespace
 
 int main(int argc, char ** const argv)
@@ -378,10 +396,8 @@ int main(int argc, char ** const argv)
     const auto params = parseArgs(app);
 
     // create emoji database
-    jome::EmojiDb db {
-        JOME_DATA_DIR, params.emojiSize, params.maxRecentEmojis, params.noRecentCat,
-        params.incRecentInFindResults
-    };
+    const auto dbOwner = createEmojiDb(params);
+    auto& db = *dbOwner;
 
     // create window (not visible yet)
     jome::QJomeWindow win {db, params.darkBg, params.noCatList, params.noCatLabels,
