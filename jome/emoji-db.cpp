@@ -276,10 +276,13 @@ nlohmann::json loadUserEmojisJson()
 }
 
 /*
- * Returns a set of strings from the JSON array of JSON
+ * Returns a set of lowercase keywords from the JSON array of JSON
  * strings `jsonArray`.
+ *
+ * EmojiDb::findEmojis() compares lowercase needles to keywords,
+ * therefore a keyword needs to be lowercase too.
  */
-std::unordered_set<QString> qStrSetFromJsonStrArray(const nlohmann::json& jsonArray)
+std::unordered_set<QString> keywordSetFromJsonStrArray(const nlohmann::json& jsonArray)
 {
     assert(jsonArray.is_array());
 
@@ -287,7 +290,7 @@ std::unordered_set<QString> qStrSetFromJsonStrArray(const nlohmann::json& jsonAr
 
     for (auto& jsonStr : jsonArray) {
         assert(jsonStr.is_string());
-        set.insert(QString::fromStdString(jsonStr));
+        set.insert(QString::fromStdString(jsonStr).toLower());
     }
 
     return set;
@@ -323,14 +326,14 @@ std::unordered_set<QString> effectiveEmojiKeywords(const QString& emojiStr,
 
     if (jsonUserKeywords.empty()) {
         // start with default keywords
-        keywords = qStrSetFromJsonStrArray(jsonKeywords);
+        keywords = keywordSetFromJsonStrArray(jsonKeywords);
     } else {
         // start with user keywords
-        keywords = qStrSetFromJsonStrArray(jsonUserKeywords);
+        keywords = keywordSetFromJsonStrArray(jsonUserKeywords);
     }
 
     {
-        const auto userExtraKeywords = qStrSetFromJsonStrArray(jsonUserExtraKeywords);
+        const auto userExtraKeywords = keywordSetFromJsonStrArray(jsonUserExtraKeywords);
 
         keywords.insert(userExtraKeywords.begin(), userExtraKeywords.end());
     }
