@@ -7084,10 +7084,7 @@
     "keywords": [
       "child"
     ],
-    "version": "0.6",
-    "mod-base-indexes": [
-      0
-    ]
+    "version": "0.6"
   },
   "🧑‍🧑‍🧒": {
     "name": "Family: adult, adult, child",

@@ -101,8 +101,10 @@ def _get_mod_base_codepoints():
 
 
 def _get_mod_base_indexes(emoji, name, mod_base_cps):
-    # Family emojis don't support skin tone modifiers
-    if name.startswith('Family:'):
+    # Family emojis don't support skin tone modifiers, including
+    # "Family" (U+1F46A) itself, although it's an emoji modifier base:
+    # Unicode doesn't recommend any sequence of it with a skin tone.
+    if name == 'Family' or name.startswith('Family:'):
         return set()
 
     codepoints = [ord(c) for c in emoji]
