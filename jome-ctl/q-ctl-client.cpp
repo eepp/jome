@@ -41,6 +41,8 @@ void QCtlClient::_sendString(const QString& str)
 
 void QCtlClient::_socketConnected()
 {
+    _isConnected = true;
+
     switch (_curCmd) {
     case Command::Pick:
         this->_sendString("pick");
@@ -80,7 +82,11 @@ void QCtlClient::_socketReadyRead()
 
 void QCtlClient::_socketError(const QLocalSocket::LocalSocketError)
 {
-    emit this->error();
+    if (_isConnected) {
+        emit this->error();
+    } else {
+        emit this->cannotConnect();
+    }
 }
 
 } // namespace jome

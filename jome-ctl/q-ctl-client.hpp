@@ -30,6 +30,14 @@ public:
     void ctl(Command cmd);
 
 signals:
+    /*
+     * Cannot connect to the server (not running, for example).
+     */
+    void cannotConnect();
+
+    /*
+     * Error after connecting to the server.
+     */
     void error();
     void serverReplied(const QString& str);
     void serverCancelled();
@@ -46,6 +54,7 @@ private:
 private:
     QLocalSocket _socket;
     Command _curCmd;
+    bool _isConnected = false;
     std::vector<char> _tmpData;
 };
 

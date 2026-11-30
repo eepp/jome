@@ -406,6 +406,9 @@ Therefore, the output format of `jome-ctl` is 🎛 by the
 If you ❌ jome (👇 **Escape** or **Ctrl**pass:[+]**C**, or
 close the 🪟), `jome-ctl` 🖨️ nothing and returns with exit code 1️⃣.
 
+If `jome-ctl` cannot connect to the jome server (not running, for
+example), it 🖨️ nothing and returns with exit code 2️⃣.
+
 In server mode, jome doesn't 👋 once you ✅ an emoji or ❌:
 it 🙈 the 🪟 and keeps 👂. To make it 👋 gracefully,
 which also removes the socket 📄:
@@ -633,18 +636,25 @@ With `xdotool key`::
 #!/usr/bin/bash
 
 socket_name=jome.socket.$(id -u)
+codepoints=$(jome-ctl "$socket_name")
+status=$?
 
-if [[ ! -e "/tmp/$socket_name" ]]; then
+if ((status == 2)); then
+    # no jome server: start one, then retry until it's listening
     jome -s "$socket_name" -n -w48 -f cp -p U & disown
 
-    until [[ -e "/tmp/$socket_name" ]]; do
+    for _ in {1..50}; do
         sleep .1
+        codepoints=$(jome-ctl "$socket_name")
+        status=$?
+
+        if ((status != 2)); then
+            break
+        fi
     done
 fi
 
-codepoints=$(jome-ctl "$socket_name")
-
-if (($? == 0)); then
+if ((status == 0)); then
     sleep .02
     xdotool key --delay 20 "$codepoints"
 fi
@@ -657,18 +667,25 @@ With `xdotool type`::
 #!/usr/bin/bash
 
 socket_name=jome.socket.$(id -u)
+emoji=$(jome-ctl "$socket_name")
+status=$?
 
-if [[ ! -e "/tmp/$socket_name" ]]; then
+if ((status == 2)); then
+    # no jome server: start one, then retry until it's listening
     jome -s "$socket_name" -n -w48 & disown
 
-    until [[ -e "/tmp/$socket_name" ]]; do
+    for _ in {1..50}; do
         sleep .1
+        emoji=$(jome-ctl "$socket_name")
+        status=$?
+
+        if ((status != 2)); then
+            break
+        fi
     done
 fi
 
-emoji=$(jome-ctl "$socket_name")
-
-if (($? == 0)); then
+if ((status == 0)); then
     sleep .02
     xdotool type "$emoji"
 fi

@@ -92,6 +92,12 @@ int main(int argc, char **argv)
         });
     });
 
+    QObject::connect(&client, &jome::QCtlClient::cannotConnect, [&app]() {
+        QTimer::singleShot(0, &app, [&app]() {
+            app.exit(2);
+        });
+    });
+
     QObject::connect(&client, &jome::QCtlClient::error, [&app]() {
         // just quit
         QTimer::singleShot(0, &app, [&app]() {

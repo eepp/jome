@@ -42,9 +42,21 @@ status{nbsp}1.
     Terminate the jome server __SERVER-NAME__, also removing the
     associated socket file.
 
+If **jome-ctl** cannot connect to the jome server __SERVER-NAME__ (not
+running, for example), then it doesn't print anything and exits with
+status{nbsp}2, whatever the command.
+
 == Exit status
 
-**0** when the jome server accepts an emoji or **1** otherwise.
+**0**::
+    The jome server accepted an emoji (**pick** command) or is
+    terminating (**quit** command).
+
+**1**::
+    You cancelled (**pick** command) or another error occurred.
+
+**2**::
+    **jome-ctl** cannot connect to the jome server __SERVER-NAME__.
 
 include::about.adoc[]
 
