@@ -324,13 +324,14 @@ void QEmojiGridWidget::selectNext(const unsigned int count)
         return;
     }
 
-    for (auto i = 0U; i < count; ++i) {
-        if (*_selectedEmojiGraphicsItemIndex + 1 == _curEmojiGraphicsItems.size()) {
-            return;
-        }
+    const auto curIndex = *_selectedEmojiGraphicsItemIndex;
+    const auto lastIndex = static_cast<unsigned int>(_curEmojiGraphicsItems.size() - 1);
 
-        this->_selectEmojiGraphicsItem(*_selectedEmojiGraphicsItemIndex + 1);
+    if (curIndex == lastIndex) {
+        return;
     }
+
+    this->_selectEmojiGraphicsItem(count >= lastIndex - curIndex ? lastIndex : curIndex + count);
 }
 
 void QEmojiGridWidget::selectPrevious(const unsigned int count)
@@ -339,13 +340,13 @@ void QEmojiGridWidget::selectPrevious(const unsigned int count)
         return;
     }
 
-    for (auto i = 0U; i < count; ++i) {
-        if (*_selectedEmojiGraphicsItemIndex == 0) {
-            return;
-        }
+    const auto curIndex = *_selectedEmojiGraphicsItemIndex;
 
-        this->_selectEmojiGraphicsItem(*_selectedEmojiGraphicsItemIndex - 1);
+    if (curIndex == 0) {
+        return;
     }
+
+    this->_selectEmojiGraphicsItem(count >= curIndex ? 0 : curIndex - count);
 }
 
 void QEmojiGridWidget::selectPreviousRow(const unsigned int count)
