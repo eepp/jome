@@ -105,6 +105,7 @@ private:
     void _selectEmojiGraphicsItem(std::optional<unsigned int> index);
     QGraphicsPixmapItem *_createSelectedGraphicsItem();
     void _setGraphicsSceneStyle(QGraphicsScene& gs);
+    static QPointF _selectedItemPosForEmojiItem(const QEmojiGraphicsItem& emojiItem);
     void _moveSelectedItemToEmojiItem(QGraphicsPixmapItem& selectedItem,
                                       const QEmojiGraphicsItem& emojiItem);
     void _emojiGraphicsItemHoverEntered(const QEmojiGraphicsItem& item);

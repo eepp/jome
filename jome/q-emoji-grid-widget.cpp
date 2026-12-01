@@ -216,10 +216,15 @@ void QEmojiGridWidget::showFindResults(const std::vector<const Emoji *>& results
     }
 }
 
+QPointF QEmojiGridWidget::_selectedItemPosForEmojiItem(const QEmojiGraphicsItem& emojiItem)
+{
+    return emojiItem.pos() - QPointF {4., 4.};
+}
+
 void QEmojiGridWidget::_moveSelectedItemToEmojiItem(QGraphicsPixmapItem& selectedItem,
                                                     const QEmojiGraphicsItem& emojiItem)
 {
-    selectedItem.setPos(emojiItem.pos().x() - 4., emojiItem.pos().y() - 4.);
+    selectedItem.setPos(_selectedItemPosForEmojiItem(emojiItem));
 }
 
 void QEmojiGridWidget::_emojiGraphicsItemHoverEntered(const QEmojiGraphicsItem& item)
@@ -298,7 +303,7 @@ void QEmojiGridWidget::_selectEmojiGraphicsItem(const std::optional<unsigned int
     if (*index == 0) {
         this->verticalScrollBar()->setValue(0);
     } else {
-        const auto candY = selectedItem->pos().y() + 16. -
+        const auto candY = _selectedItemPosForEmojiItem(emojiGraphicsItem).y() + 16. -
                            static_cast<qreal>(this->height()) / 2.;
         const auto y = std::max(0., candY);
 
