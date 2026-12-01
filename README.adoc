@@ -587,6 +587,13 @@ result grid.
 
 The selection 🔲 doesn't flash by default.
 
+|`-A _DURATION_`
+|[[opt-A]]Set the duration of the selection 🔲 animation, when you
+select another emoji with the ⌨️, to `_DURATION_`{nbsp}ms (less than or
+equal to{nbsp}5000) instead of{nbsp}100.
+
+Set `_DURATION_` to{nbsp}0 to disable the animation.
+
 |`-H _COUNT_`
 |[[opt-H]]Set the maximum number of recently ✅ emojis
 to{nbsp}``__COUNT__`` (greater than or equal to{nbsp}1) instead

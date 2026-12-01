@@ -95,10 +95,14 @@ public:
      *
      * • A selection square flashing period of
      *   `*selectedEmojiFlashPeriod` is set.
+     *
+     * • A selection square move animation duration of
+     *   `selectedEmojiAnimDuration` ms (no animation if zero).
      */
     explicit QJomeWindow(const EmojiDb& emojiDb, bool darkBg, bool noCatList, bool noCatLabels,
                          bool noKwList,
-                         std::optional<unsigned int> selectedEmojiFlashPeriod);
+                         std::optional<unsigned int> selectedEmojiFlashPeriod,
+                         unsigned int selectedEmojiAnimDuration);
 
 signals:
     /*
@@ -126,7 +130,8 @@ private:
     void hideEvent(QHideEvent *event) override;
     void _setMainStyleSheet();
     void _buildUi(bool darkBg, bool noCatList, bool noCatLabels, bool noKwList,
-                  std::optional<unsigned int> selectedEmojiFlashPeriod);
+                  std::optional<unsigned int> selectedEmojiFlashPeriod,
+                  unsigned int selectedEmojiAnimDuration);
     QListWidget *_createCatListWidget();
     void _updateBottomLabels(const Emoji *emoji);
     void _updateInfoLabel(const Emoji *emoji);

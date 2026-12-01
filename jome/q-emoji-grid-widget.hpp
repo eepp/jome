@@ -15,6 +15,8 @@
 #include <QGraphicsScene>
 #include <QGraphicsView>
 #include <QTimer>
+#include <QVariant>
+#include <QVariantAnimation>
 #include <optional>
 #include <cmath>
 
@@ -47,7 +49,10 @@ namespace jome {
  * and showingAllEmojis() returns true. Show find results with a given
  * list of emojis with showFindResults().
  *
- * All the select*() methods are navigation operations.
+ * All the select*() methods are navigation operations. Unless
+ * `selectedEmojiAnimDuration` is zero, they animate the selection
+ * square from its current position to the newly selected emoji, the
+ * vertical scroll position following it.
  *
  * Scroll to a specific category when showing all the emojis
  * with scrollToCat().
@@ -79,7 +84,8 @@ public:
 public:
     explicit QEmojiGridWidget(QWidget *parent, const EmojiDb& emojiDb,
                               bool darkBg, bool noCatLabels,
-                              std::optional<unsigned int> selectedEmojiFlashPeriod);
+                              std::optional<unsigned int> selectedEmojiFlashPeriod,
+                              unsigned int selectedEmojiAnimDuration);
 
     ~QEmojiGridWidget();
     void rebuild();
@@ -102,7 +108,7 @@ signals:
 
 private:
     void resizeEvent(QResizeEvent *event) override;
-    void _selectEmojiGraphicsItem(std::optional<unsigned int> index);
+    void _selectEmojiGraphicsItem(std::optional<unsigned int> index, bool animate = false);
     QGraphicsPixmapItem *_createSelectedGraphicsItem();
     void _setGraphicsSceneStyle(QGraphicsScene& gs);
     static QPointF _selectedItemPosForEmojiItem(const QEmojiGraphicsItem& emojiItem);
@@ -113,9 +119,12 @@ private:
     void _emojiGraphicsItemClicked(const QEmojiGraphicsItem& item, bool withShift);
     void _addRoundedRectToScene(QGraphicsScene& gs, qreal y, qreal height,
                                 bool isRecent = false);
+    void _setSelectedItemAnimProgress(qreal progress);
+    void _finishSelectedItemAnim();
 
 private slots:
     void _selectedItemFlashTimerTimeout();
+    void _selectedItemAnimValueChanged(const QVariant& value);
 
 private:
     qreal _rowFirstEmojiX(const QGraphicsScene& gs) const
@@ -191,6 +200,26 @@ private:
 
     // timer to make the selection square flash if requested
     QTimer *_selectedItemFlashTimer = nullptr;
+
+    // selection square move animation
+    struct {
+        // animation (progress from 0 to 1), if any
+        QVariantAnimation *anim = nullptr;
+
+        // selection square which the animation moves
+        QGraphicsPixmapItem *item = nullptr;
+
+        // false if the animation only scrolls (hovering an emoji)
+        bool movesItem = false;
+
+        // start and end positions of the selection square
+        QPointF startPos;
+        QPointF endPos;
+
+        // start and end vertical scroll positions
+        int startScrollY = 0;
+        int endScrollY = 0;
+    } _selectedItemAnim;
 
     // true to use a dark background
     bool _darkBg;

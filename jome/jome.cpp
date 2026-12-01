@@ -49,6 +49,7 @@ struct Params final
     QString cpPrefix;
     jome::EmojiDb::EmojiSize emojiSize;
     std::optional<unsigned int> selectedEmojiFlashPeriod;
+    unsigned int selectedEmojiAnimDuration;
     unsigned int maxRecentEmojis;
     bool removeVs16;
     bool noCatList;
@@ -86,6 +87,7 @@ Params parseArgs(QApplication& app)
     const QCommandLineOption noKwListOpt {"k", "Hide keyword list."};
     const QCommandLineOption emojiWidthOpt {"w", "Set emoji width to <WIDTH> px (16, 24, 32, 40, or 48).", "WIDTH"};
     const QCommandLineOption selectedEmojiFlashPeriodOpt {"P", "Set selected emoji flashing period to <PERIOD> ms.", "PERIOD"};
+    const QCommandLineOption selectedEmojiAnimDurationOpt {"A", "Set selected emoji move animation duration to <DURATION> ms (0 to disable).", "DURATION"};
     const QCommandLineOption maxRecentEmojisOpt {"H", "Set maximum number of recently accepted emojis to <COUNT>.", "COUNT"};
 
     parser.addOption(formatOpt);
@@ -105,6 +107,7 @@ Params parseArgs(QApplication& app)
     parser.addOption(noKwListOpt);
     parser.addOption(emojiWidthOpt);
     parser.addOption(selectedEmojiFlashPeriodOpt);
+    parser.addOption(selectedEmojiAnimDurationOpt);
     parser.addOption(maxRecentEmojisOpt);
     parser.process(app);
 
@@ -179,6 +182,22 @@ Params parseArgs(QApplication& app)
         }
 
         params.selectedEmojiFlashPeriod = val;
+    }
+
+    params.selectedEmojiAnimDuration = 100;
+
+    if (parser.isSet(selectedEmojiAnimDurationOpt)) {
+        auto ok = false;
+        const auto strVal = parser.value(selectedEmojiAnimDurationOpt);
+        const auto val = strVal.toUInt(&ok);
+
+        if (!ok || val > 5000) {
+            std::cerr << "Command-line error: unexpected value for `-A`: `" <<
+                         strVal.toUtf8().constData() << "`.\n";
+            std::exit(1);
+        }
+
+        params.selectedEmojiAnimDuration = val;
     }
 
     params.maxRecentEmojis = 30;
@@ -401,7 +420,8 @@ int main(int argc, char ** const argv)
 
     // create window (not visible yet)
     jome::QJomeWindow win {db, params.darkBg, params.noCatList, params.noCatLabels,
-                           params.noKwList, params.selectedEmojiFlashPeriod};
+                           params.noKwList, params.selectedEmojiFlashPeriod,
+                           params.selectedEmojiAnimDuration};
 
     // possible server
     std::unique_ptr<jome::QJomeServer> server;

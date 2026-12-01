@@ -16,7 +16,8 @@ jome - a keyboard centric desktop emoji picker
 **jome** [**-f** `cp` [**-p** __PREFIX__]] [**-n**] [**-V**] [**-t** (**L** | **ML** | **M** | **MD** | **D**)]
      [**-c** __CMD__] [**-b**] [**-q** | **-s** __NAME__]
      [**-d**] [**-C**] [**-L**] [**-R**] [**-r**] [**-k**]
-     [**-w** (**16** | **24** | **32** | **40** | **48**)] [**-P** __PERIOD__] [**-H** __COUNT__]
+     [**-w** (**16** | **24** | **32** | **40** | **48**)] [**-P** __PERIOD__]
+     [**-A** __DURATION__] [**-H** __COUNT__]
 
 == Description
 
@@ -558,6 +559,13 @@ result grid.
     (greater than or equal to{nbsp}32).
 +
 The selection box doesn't flash by default.
+
+**-A** __DURATION__::
+    Set the duration of the selection box animation, when you select
+    another emoji with the keyboard, to __DURATION__{nbsp}ms (less than
+    or equal to{nbsp}5000) instead of{nbsp}100.
++
+Set __DURATION__ to{nbsp}0 to disable the animation.
 
 **-H** __COUNT__::
     Set the maximum number of recently accepted emojis to __COUNT__

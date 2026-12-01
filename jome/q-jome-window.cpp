@@ -126,14 +126,16 @@ bool QFindBoxEventFilter::eventFilter(QObject * const obj, QEvent * const event)
 
 QJomeWindow::QJomeWindow(const EmojiDb& emojiDb, const bool darkBg, const bool noCatList,
                          const bool noCatLabels, const bool noKwList,
-                         const std::optional<unsigned int> selectedEmojiFlashPeriod) :
+                         const std::optional<unsigned int> selectedEmojiFlashPeriod,
+                         const unsigned int selectedEmojiAnimDuration) :
     _emojiDb {&emojiDb}
 {
     this->setWindowIcon(QIcon {qFmtFormat("{}/icon.png", JOME_DATA_DIR)});
     this->setWindowTitle("jome");
     this->resize(800, 600);
     this->_setMainStyleSheet();
-    this->_buildUi(darkBg, noCatList, noCatLabels, noKwList, selectedEmojiFlashPeriod);
+    this->_buildUi(darkBg, noCatList, noCatLabels, noKwList, selectedEmojiFlashPeriod,
+                   selectedEmojiAnimDuration);
 }
 
 void QJomeWindow::_setMainStyleSheet()
@@ -214,7 +216,8 @@ void setQLabelFgColor(QLabel& widget, const QColor& color)
 
 void QJomeWindow::_buildUi(const bool darkBg, const bool noCatList, const bool noCatLabels,
                            const bool noKwList,
-                           const std::optional<unsigned int> selectedEmojiFlashPeriod)
+                           const std::optional<unsigned int> selectedEmojiFlashPeriod,
+                           const unsigned int selectedEmojiAnimDuration)
 {
     _wFindBox = new QLineEdit;
     _wFindBox->setPlaceholderText("Find emojis");
@@ -272,7 +275,8 @@ void QJomeWindow::_buildUi(const bool darkBg, const bool noCatList, const bool n
     mainVbox->setSpacing(8);
     mainVbox->addWidget(_wFindBox);
     _wEmojiGrid = new QEmojiGridWidget {
-        nullptr, *_emojiDb, darkBg, noCatLabels, selectedEmojiFlashPeriod
+        nullptr, *_emojiDb, darkBg, noCatLabels, selectedEmojiFlashPeriod,
+        selectedEmojiAnimDuration
     };
     QObject::connect(_wEmojiGrid, &QEmojiGridWidget::selectionChanged, this,
                      &QJomeWindow::_emojiSelectionChanged);

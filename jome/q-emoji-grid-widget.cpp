@@ -15,6 +15,7 @@
 #include <QLabel>
 #include <QGraphicsTextItem>
 #include <QKeyEvent>
+#include <QEasingCurve>
 #include <functional>
 #include "q-emoji-grid-widget.hpp"
 #include "utils.hpp"
@@ -23,7 +24,8 @@ namespace jome {
 
 QEmojiGridWidget::QEmojiGridWidget(QWidget * const parent, const EmojiDb& emojiDb, const bool darkBg,
                                    const bool noCatLabels,
-                                   const std::optional<unsigned int> selectedEmojiFlashPeriod) :
+                                   const std::optional<unsigned int> selectedEmojiFlashPeriod,
+                                   const unsigned int selectedEmojiAnimDuration) :
     QGraphicsView {parent},
     _emojiDb {&emojiDb},
     _emojiImages {emojiDb},
@@ -41,6 +43,16 @@ QEmojiGridWidget::QEmojiGridWidget(QWidget * const parent, const EmojiDb& emojiD
                          this, &QEmojiGridWidget::_selectedItemFlashTimerTimeout);
         _selectedItemFlashTimer->setInterval(*selectedEmojiFlashPeriod / 2);
         _selectedItemFlashTimer->start();
+    }
+
+    if (selectedEmojiAnimDuration > 0) {
+        _selectedItemAnim.anim = new QVariantAnimation {this};
+        _selectedItemAnim.anim->setStartValue(0.);
+        _selectedItemAnim.anim->setEndValue(1.);
+        _selectedItemAnim.anim->setDuration(static_cast<int>(selectedEmojiAnimDuration));
+        _selectedItemAnim.anim->setEasingCurve(QEasingCurve::OutCubic);
+        QObject::connect(_selectedItemAnim.anim, &QVariantAnimation::valueChanged,
+                         this, &QEmojiGridWidget::_selectedItemAnimValueChanged);
     }
 
     this->setAlignment(Qt::AlignLeft | Qt::AlignTop);
@@ -77,6 +89,47 @@ void QEmojiGridWidget::_selectedItemFlashTimerTimeout()
 
     if (_findEmojisGraphicsSceneSelectedItem) {
         _findEmojisGraphicsSceneSelectedItem->setVisible(!_findEmojisGraphicsSceneSelectedItem->isVisible());
+    }
+}
+
+void QEmojiGridWidget::_selectedItemAnimValueChanged(const QVariant& value)
+{
+    this->_setSelectedItemAnimProgress(value.toReal());
+}
+
+void QEmojiGridWidget::_setSelectedItemAnimProgress(const qreal progress)
+{
+    assert(_selectedItemAnim.item);
+
+    if (progress >= 1.) {
+        // exact end values
+        if (_selectedItemAnim.movesItem) {
+            _selectedItemAnim.item->setPos(_selectedItemAnim.endPos);
+        }
+
+        this->verticalScrollBar()->setValue(_selectedItemAnim.endScrollY);
+        return;
+    }
+
+    if (_selectedItemAnim.movesItem) {
+        _selectedItemAnim.item->setPos(_selectedItemAnim.startPos +
+                                       (_selectedItemAnim.endPos - _selectedItemAnim.startPos) *
+                                       progress);
+    }
+
+    const auto startScrollY = static_cast<qreal>(_selectedItemAnim.startScrollY);
+    const auto endScrollY = static_cast<qreal>(_selectedItemAnim.endScrollY);
+
+    this->verticalScrollBar()->setValue(static_cast<int>(std::lround(startScrollY +
+                                                                     (endScrollY - startScrollY) *
+                                                                     progress)));
+}
+
+void QEmojiGridWidget::_finishSelectedItemAnim()
+{
+    if (_selectedItemAnim.anim && _selectedItemAnim.anim->state() == QAbstractAnimation::Running) {
+        _selectedItemAnim.anim->stop();
+        this->_setSelectedItemAnimProgress(1.);
     }
 }
 
@@ -234,6 +287,15 @@ void QEmojiGridWidget::_emojiGraphicsItemHoverEntered(const QEmojiGraphicsItem& 
                                                          _findEmojisGraphicsSceneSelectedItem;
 
     if (selectedItem && selectedItem->scene()) {
+        /*
+         * The selection rect stays on the hovered emoji: if the
+         * selection rect animation is running, keep only its
+         * scrolling part.
+         *
+         * This happens without moving the mouse when the animation
+         * scrolls an emoji under the cursor.
+         */
+        _selectedItemAnim.movesItem = false;
         _savedSelectedItemVisible = selectedItem->isVisible();
         this->_moveSelectedItemToEmojiItem(*selectedItem, item);
         selectedItem->show();
@@ -255,7 +317,12 @@ void QEmojiGridWidget::_emojiGraphicsItemHoverLeaved(const QEmojiGraphicsItem& i
                                                          _findEmojisGraphicsSceneSelectedItem;
 
     if (selectedItem && selectedItem->scene() && _savedSelectedItemVisible) {
-        if (_selectedEmojiGraphicsItemIndex) {
+        const auto animMovesItem = _selectedItemAnim.anim &&
+                                   _selectedItemAnim.anim->state() == QAbstractAnimation::Running &&
+                                   _selectedItemAnim.movesItem;
+
+        // if the animation moves the selection rect, let it do so
+        if (_selectedEmojiGraphicsItemIndex && !animMovesItem) {
             this->_moveSelectedItemToEmojiItem(*selectedItem,
                                                *_curEmojiGraphicsItems[*_selectedEmojiGraphicsItemIndex]);
         }
@@ -273,7 +340,8 @@ void QEmojiGridWidget::_emojiGraphicsItemClicked(const QEmojiGraphicsItem& item,
     emit this->emojiClicked(item.emoji(), withShift);
 }
 
-void QEmojiGridWidget::_selectEmojiGraphicsItem(const std::optional<unsigned int> index)
+void QEmojiGridWidget::_selectEmojiGraphicsItem(const std::optional<unsigned int> index,
+                                                const bool animate)
 {
     const auto selectedItem = std::invoke([this] {
         if (this->showingAllEmojis()) {
@@ -286,6 +354,15 @@ void QEmojiGridWidget::_selectEmojiGraphicsItem(const std::optional<unsigned int
     assert(selectedItem);
     assert(selectedItem->scene());
     _selectedEmojiGraphicsItemIndex = index;
+
+    /*
+     * Stop any current animation, leaving the selection square
+     * and the scroll position where they are: a new animation
+     * starts from there.
+     */
+    if (_selectedItemAnim.anim) {
+        _selectedItemAnim.anim->stop();
+    }
 
     if (!index) {
         if (_selectedItemFlashTimer) {
@@ -307,16 +384,34 @@ void QEmojiGridWidget::_selectEmojiGraphicsItem(const std::optional<unsigned int
         _selectedItemFlashTimer->start();
     }
 
-    this->_moveSelectedItemToEmojiItem(*selectedItem, emojiGraphicsItem);
+    const auto startPos = selectedItem->pos();
+    const auto endPos = _selectedItemPosForEmojiItem(emojiGraphicsItem);
+    const auto endScrollY = std::invoke([this, index, &endPos] {
+        if (*index == 0) {
+            return 0;
+        }
 
-    if (*index == 0) {
-        this->verticalScrollBar()->setValue(0);
+        const auto candY = endPos.y() + 16. - static_cast<qreal>(this->height()) / 2.;
+
+        return static_cast<int>(std::max(0., candY));
+    });
+
+    /*
+     * Don't animate a move of more than one viewport height (for
+     * example, Home and End): the user can't follow it anyway.
+     */
+    if (animate && _selectedItemAnim.anim &&
+            std::abs(endPos.y() - startPos.y()) <= this->viewport()->height()) {
+        _selectedItemAnim.item = selectedItem;
+        _selectedItemAnim.movesItem = true;
+        _selectedItemAnim.startPos = startPos;
+        _selectedItemAnim.endPos = endPos;
+        _selectedItemAnim.startScrollY = this->verticalScrollBar()->value();
+        _selectedItemAnim.endScrollY = endScrollY;
+        _selectedItemAnim.anim->start();
     } else {
-        const auto candY = _selectedItemPosForEmojiItem(emojiGraphicsItem).y() + 16. -
-                           static_cast<qreal>(this->height()) / 2.;
-        const auto y = std::max(0., candY);
-
-        this->verticalScrollBar()->setValue(static_cast<int>(y));
+        selectedItem->setPos(endPos);
+        this->verticalScrollBar()->setValue(endScrollY);
     }
 
     emit this->selectionChanged(&emojiGraphicsItem.emoji());
@@ -328,6 +423,8 @@ void QEmojiGridWidget::scrollToCat(const EmojiCat& cat)
         return;
     }
 
+    // the animation would override the new scroll position
+    this->_finishSelectedItemAnim();
     this->verticalScrollBar()->setValue(static_cast<int>(std::max(0.,
                                                                   _catVertPositions[&cat] - 8)));
 }
@@ -345,7 +442,8 @@ void QEmojiGridWidget::selectNext(const unsigned int count)
         return;
     }
 
-    this->_selectEmojiGraphicsItem(count >= lastIndex - curIndex ? lastIndex : curIndex + count);
+    this->_selectEmojiGraphicsItem(count >= lastIndex - curIndex ? lastIndex : curIndex + count,
+                                   true);
 }
 
 void QEmojiGridWidget::selectPrevious(const unsigned int count)
@@ -360,7 +458,7 @@ void QEmojiGridWidget::selectPrevious(const unsigned int count)
         return;
     }
 
-    this->_selectEmojiGraphicsItem(count >= curIndex ? 0 : curIndex - count);
+    this->_selectEmojiGraphicsItem(count >= curIndex ? 0 : curIndex - count, true);
 }
 
 void QEmojiGridWidget::selectPreviousRow(const unsigned int count)
@@ -384,7 +482,7 @@ void QEmojiGridWidget::selectPreviousRow(const unsigned int count)
         }
     }
 
-    this->_selectEmojiGraphicsItem(index);
+    this->_selectEmojiGraphicsItem(index, true);
 }
 
 void QEmojiGridWidget::selectNextRow(const unsigned int count)
@@ -408,7 +506,7 @@ void QEmojiGridWidget::selectNextRow(const unsigned int count)
         }
     }
 
-    this->_selectEmojiGraphicsItem(index);
+    this->_selectEmojiGraphicsItem(index, true);
 }
 
 void QEmojiGridWidget::selectFirst()
@@ -417,7 +515,7 @@ void QEmojiGridWidget::selectFirst()
         return;
     }
 
-    this->_selectEmojiGraphicsItem(0);
+    this->_selectEmojiGraphicsItem(0, true);
 }
 
 void QEmojiGridWidget::selectLast()
@@ -426,7 +524,7 @@ void QEmojiGridWidget::selectLast()
         return;
     }
 
-    this->_selectEmojiGraphicsItem(_curEmojiGraphicsItems.size() - 1);
+    this->_selectEmojiGraphicsItem(_curEmojiGraphicsItems.size() - 1, true);
 }
 
 bool QEmojiGridWidget::showingAllEmojis()
