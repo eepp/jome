@@ -234,7 +234,6 @@ void QEmojiGridWidget::_emojiGraphicsItemHoverEntered(const QEmojiGraphicsItem& 
                                                          _findEmojisGraphicsSceneSelectedItem;
 
     if (selectedItem && selectedItem->scene()) {
-        _savedSelectedItemPos = selectedItem->pos();
         _savedSelectedItemVisible = selectedItem->isVisible();
         this->_moveSelectedItemToEmojiItem(*selectedItem, item);
         selectedItem->show();
@@ -245,14 +244,24 @@ void QEmojiGridWidget::_emojiGraphicsItemHoverEntered(const QEmojiGraphicsItem& 
 
 void QEmojiGridWidget::_emojiGraphicsItemHoverLeaved(const QEmojiGraphicsItem& item)
 {
-    // restore the selection rect to its original position
+    /*
+     * Move the selection rect back to the selected emoji.
+     *
+     * Don't restore the position the selection rect had when the
+     * hovering started: the selection may have changed since
+     * (keyboard navigation).
+     */
     const auto selectedItem = this->showingAllEmojis() ? _allEmojisGraphicsSceneSelectedItem :
                                                          _findEmojisGraphicsSceneSelectedItem;
 
-    if (selectedItem && selectedItem->scene() && _savedSelectedItemPos) {
-        selectedItem->setPos(*_savedSelectedItemPos);
-        selectedItem->setVisible(_savedSelectedItemVisible);
-        _savedSelectedItemPos = std::nullopt;
+    if (selectedItem && selectedItem->scene() && _savedSelectedItemVisible) {
+        if (_selectedEmojiGraphicsItemIndex) {
+            this->_moveSelectedItemToEmojiItem(*selectedItem,
+                                               *_curEmojiGraphicsItems[*_selectedEmojiGraphicsItemIndex]);
+        }
+
+        selectedItem->setVisible(*_savedSelectedItemVisible);
+        _savedSelectedItemVisible = std::nullopt;
     }
 
     emit this->emojiHoverLeaved(item.emoji());

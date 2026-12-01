@@ -198,9 +198,8 @@ private:
     // true to hide category labels when showing all emojis
     bool _noCatLabels;
 
-    // saved selection rect state during hover
-    std::optional<QPointF> _savedSelectedItemPos;
-    bool _savedSelectedItemVisible = false;
+    // visibility of the selection rect before hovering (set while hovering)
+    std::optional<bool> _savedSelectedItemVisible;
 };
 
 } // namespace jome
