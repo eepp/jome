@@ -476,7 +476,8 @@ predates Unicode emojis) followed with VS-16 becomes{nbsp}♥️.
 There are applications/fonts which don't like VS-16.
 
 |`-t _TONE_`
-|[[opt-t]]Set the default skin tone to `_TONE_` instead of none:
+|[[opt-t]]Set the default skin tone to `_TONE_` (case-insensitive)
+instead of none:
 
 [horizontal]
 `L`:: Light.

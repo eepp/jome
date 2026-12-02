@@ -444,7 +444,8 @@ predates Unicode emojis) followed with VS-16 becomes a red heart.
 There are applications/fonts which don't like VS-16.
 
 **-t** __TONE__::
-    Set the default skin tone to __TONE__ instead of none:
+    Set the default skin tone to __TONE__ (case-insensitive) instead of
+    none:
 +
 --
 **L**:: Light.
