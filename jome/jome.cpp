@@ -69,8 +69,8 @@ Params parseArgs(QApplication& app)
     parser.addHelpOption();
     parser.addVersionOption();
 
-    const QCommandLineOption formatOpt {"f", "Set output format to <FORMAT> (`utf-8` or `cp`)", "FORMAT", "utf-8"};
-    const QCommandLineOption cpPrefixOpt {"p", "Set codepoint prefix to <CPPREFIX>.", "CPPREFIX"};
+    const QCommandLineOption formatOpt {"f", "Set output format to <FMT> (`utf-8` or `cp`).", "FMT", "utf-8"};
+    const QCommandLineOption cpPrefixOpt {"p", "Set codepoint prefix to <PREFIX>.", "PREFIX"};
     const QCommandLineOption noNlOpt {"n", "Do not output newline."};
     const QCommandLineOption removeVs16Opt {"V", "Do not output VS-16 codepoints."};
     const QCommandLineOption defSkinToneOpt {"t", "Set default skin tone to <TONE> (`L`, `ML`, `M`, `MD`, or `D`).", "TONE"};
