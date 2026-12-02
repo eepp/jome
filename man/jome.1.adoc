@@ -454,7 +454,7 @@ There are applications/fonts which don't like VS-16.
 **D**:: Dark.
 --
 +
-The **F1** to **F5** keys still acept an emoji with a
+The **F1** to **F5** keys still accept an emoji with a
 specific skin tone.
 
 === Action
@@ -495,9 +495,9 @@ By default, when you accept an emoji (with the keyboard or with the
 mouse), jome:
 +
 --
-. Prints the accept emoji or its codepoints to the standard output.
+. Prints the accepted emoji or its codepoints to the standard output.
 . Hides its window.
-. **Optional**: Copies the accept emoji/codepoints to the clipboard
+. **Optional**: Copies the accepted emoji/codepoints to the clipboard
   (see the **-b**{nbsp}option).
 . **Optional**: Executes a command (see the **-c**{nbsp}option)
   after 20{nbsp}ms.
