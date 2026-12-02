@@ -563,6 +563,18 @@ The selection box doesn't flash by default.
     Set the maximum number of recently accepted emojis to __COUNT__
     (greater than or equal to{nbsp}1) instead of{nbsp}30.
 
+=== Information
+
+**-h**, **--help**::
+    Print the command-line help and exit.
+
+**--help-all**::
+    Print the command-line help, including the generic Qt options, and
+    exit.
+
+**-v**, **--version**::
+    Print the version of jome and exit.
+
 == Files
 
 **pass:[~]/.config/jome/emojis.json**::

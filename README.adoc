@@ -591,6 +591,16 @@ The selection 🔲 doesn't flash by default.
 |[[opt-H]]Set the maximum number of recently ✅ emojis
 to{nbsp}``__COUNT__`` (greater than or equal to{nbsp}1) instead
 of{nbsp}30.
+
+|`-h`, `--help`
+|[[opt-h]]🖨️ the command-line help and 👋.
+
+|`--help-all`
+|[[opt-help-all]]🖨️ the command-line help, including the generic Qt
+options, and 👋.
+
+|`-v`, `--version`
+|[[opt-v]]🖨️ the version of jome and 👋.
 |===
 
 [[type]]
