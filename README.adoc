@@ -588,7 +588,8 @@ The selection 🔲 doesn't flash by default.
 
 |`-H _COUNT_`
 |[[opt-H]]Set the maximum number of recently ✅ emojis
-to{nbsp}``__COUNT__`` instead of{nbsp}30.
+to{nbsp}``__COUNT__`` (greater than or equal to{nbsp}1) instead
+of{nbsp}30.
 |===
 
 [[type]]

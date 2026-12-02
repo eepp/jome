@@ -560,7 +560,7 @@ The selection box doesn't flash by default.
 
 **-H** __COUNT__::
     Set the maximum number of recently accepted emojis to __COUNT__
-    instead of{nbsp}30.
+    (greater than or equal to{nbsp}1) instead of{nbsp}30.
 
 == Files
 
