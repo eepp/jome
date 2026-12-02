@@ -462,7 +462,7 @@ U+1f645 U+200d U+2642 U+fe0f
 ----
 
 |`-n`
-|Do not 🖨️ a newline after 🖨️ the emoji or codepoints.
+|[[opt-n]]Do not 🖨️ a newline after 🖨️ the emoji or codepoints.
 
 |`-V`
 |[[opt-V]]Do not 🖨️
