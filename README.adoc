@@ -498,6 +498,8 @@ jome interprets `_CMD_` like a 🐚 does, so you can have arguments too.
 the <<opt-f,`-f`{nbsp}option>>) with their optional prefix as its last
 argument(s).
 
+This option implies the <<opt-n,`-n`{nbsp}option>>.
+
 Examples with https://www.semicomplete.com/projects/xdotool/[xdotool]:
 
 ----

@@ -469,6 +469,8 @@ too.
 __CMD__ receives the UTF-8 emoji or the Unicode codepoints (depending on
 the **-f** option) with their optional prefix as its last argument(s).
 +
+This option implies the **-n**{nbsp}option.
++
 Examples with xdotool:
 +
 ----
